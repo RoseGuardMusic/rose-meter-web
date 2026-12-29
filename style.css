@@ -117,7 +117,8 @@ summary span { margin-left: 8px; color: var(--dim); font-size: 15px; font-varian
 .strip output { font-variant-numeric: lining-nums tabular-nums; }
 .strip canvas { grid-column: 1 / -1; height: 104px; border-bottom: 2px solid var(--text); cursor: crosshair; }
 
-footer { margin-top: clamp(48px, 6vw, 72px); padding: 20px var(--side) 32px; border-top: 1px solid var(--line); font-size: 15px; }
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 32px; margin-top: clamp(48px, 6vw, 72px); padding: 20px var(--side) 32px; border-top: 1px solid var(--line); font-size: 15px; }
+footer p { color: var(--dim); }
 footer nav { display: flex; flex-wrap: wrap; gap: 0 26px; }
 footer a { color: var(--text); text-underline-offset: 5px; padding: 10px 0; } footer a:hover { text-decoration-thickness: 3px; }
 
