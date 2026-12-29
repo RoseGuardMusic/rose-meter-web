@@ -1,0 +1,1 @@
+{ "name": "rose-meter-web", "private": true, "scripts": { "test": "node test/units.mjs && node test/compare.mjs", "start": "node tools/serve.mjs" } }

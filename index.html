@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rose Meter: compare your song to a reference</title>
+<meta name="description" content="Drop in your song and a reference, and see how the tone and loudness differ. Nothing is uploaded.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="images/rose_fill_red.svg" type="image/svg+xml">
+<script>
+  // before anything is drawn: the visitor's own choice, or else their system's
+  { let t = null; try { t = localStorage.getItem('rose-meter-theme'); } catch { /* storage is off */ }
+    document.documentElement.dataset.theme = t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img class="on-light" src="images/rose_fill_red.svg" alt="" width="40" height="39"><img class="on-dark" src="images/rose_fill_white.svg" alt="" width="40" height="39">Rose Meter<button type="button" id="theme">Dark version</button></div>
+  <h1>Compare your song to a reference</h1>
+  <p class="lead">See where your mix differs in tone and loudness. Your songs stay on your device.</p>
+</header>
+<main>
+  <section class="drops" aria-label="Songs">
+    <label class="drop" id="you">
+      <input type="file" accept="audio/*,.wav,.flac,.mp3,.aif,.aiff,.m4a">
+      <span class="role">Your song</span>
+      <span class="name">Drop your song here</span>
+      <span class="status" role="status">Or click to choose: WAV, FLAC, MP3, AIFF</span>
+    </label>
+    <button id="swap" type="button" disabled title="Swap the two songs" aria-label="Swap the two songs">⇄</button>
+    <label class="drop" id="ref">
+      <input type="file" accept="audio/*,.wav,.flac,.mp3,.aif,.aiff,.m4a">
+      <span class="role">Reference</span>
+      <span class="name">Drop a finished song here</span>
+      <span class="status" role="status">Something you want yours to sound like</span>
+    </label>
+  </section>
+  <p id="hint" hidden></p>
+
+  <div id="results" hidden>
+    <div id="measured">
+    <section class="loudness">
+      <div class="bar"><h2>Loudness</h2></div>
+      <ul id="warnings" aria-live="polite"></ul>
+      <table>
+        <thead><tr><td></td><th scope="col">You</th><th scope="col">Reference</th><th scope="col">Difference</th></tr></thead>
+        <tbody id="numbers"></tbody>
+      </table>
+      <p class="aside">Loud parts are the level reached 5% of the time, roughly the drop. A lower PLR means a more squashed master.</p>
+      <div id="notes" class="aside"></div>
+    </section>
+
+    <section>
+      <div class="bar"><h2>Average spectrum</h2><p class="legend"><span class="k-you">Your song</span><span class="k-ref">Reference</span></p><p id="readout">Point at the chart to read it</p></div>
+      <canvas id="spectrum" tabindex="0" role="img" aria-label="Average spectrum of both songs, 20 Hz to 20 kHz. The band differences below give the same comparison as numbers."></canvas>
+      <p class="aside" id="match"></p>
+    </section>
+
+    <section>
+      <div class="bar"><h2>Balance by band</h2></div>
+      <p class="scale" aria-hidden="true"><span><b>You have </b>less</span><span><b>You have </b>more</span></p>
+      <div id="bands"></div>
+      <p class="aside">Each band against its own song’s overall loudness, so a louder master doesn’t change it.</p>
+    </section>
+    </div>
+
+    <section>
+      <div class="bar"><h2>Listen</h2></div>
+      <div class="listen">
+        <button type="button" id="play">Play</button>
+        <span class="switch" role="group" aria-label="Which song you hear"><button type="button" id="hear-you" aria-pressed="true">Your song</button><button type="button" id="hear-ref" aria-pressed="false">Reference</button></span>
+        <span id="level" class="aside"></span>
+      </div>
+      <details id="parts">
+        <summary>Which part to compare <span id="using">Whole songs</span></summary>
+        <p class="tools"><button type="button" id="loudest">Loudest 30 seconds</button><button type="button" id="whole">Whole songs</button></p>
+        <div class="strips">
+          <div class="strip" id="strip-you">
+            <span class="k-you">Your song</span><output>Whole song</output>
+            <canvas tabindex="0" role="slider" aria-label="Your song: section to compare. Arrow keys move it, Shift and arrow keys change its length, plus and minus zoom." aria-valuenow="0" aria-valuetext="whole song"></canvas>
+          </div>
+          <div class="strip" id="strip-ref">
+            <span class="k-ref">Reference</span><output>Whole song</output>
+            <canvas tabindex="0" role="slider" aria-label="Reference: section to compare. Arrow keys move it, Shift and arrow keys change its length, plus and minus zoom." aria-valuenow="0" aria-valuetext="whole song"></canvas>
+          </div>
+        </div>
+        <p class="aside">Drag to pick a section, or drag its edges to adjust it. Scroll or pinch to zoom in, and hold Shift while scrolling to move along the song.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>
+  <div><img class="on-light" src="images/full_logo_red.svg" alt="Rose Guard"><img class="on-dark" src="images/full_logo_white.svg" alt="Rose Guard"></div>
+  <nav aria-label="Rose Guard elsewhere"><a href="https://soundcloud.com/roseguardmp3" target="_blank" rel="noopener">SoundCloud</a><a href="https://www.instagram.com/roseguard.mp3/" target="_blank" rel="noopener">Instagram</a></nav>
+</footer>
+<script src="src/analyse.js"></script>
+<script src="src/decode.js"></script>
+<script src="src/words.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

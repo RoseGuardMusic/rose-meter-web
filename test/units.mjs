@@ -1,0 +1,35 @@
+// Checks the numbers the plugin doesn't have, on signals with a known answer.   node test/units.mjs
+import { createRequire } from 'node:module';
+const RM = createRequire(import.meta.url)('../src/analyse.js');
+const sr = 44100;
+let failed = 0;
+const check = (ok, text) => { if (!ok) ++failed; console.log((ok ? ' ok  ' : 'FAIL ') + text); };
+const make = (seconds, f) => Float32Array.from({ length: sr * seconds }, (_, i) => f(i / sr));
+const sine = (hz, amp = 0.5) => t => amp * Math.sin(2 * Math.PI * hz * t);
+
+const tone = make(6, sine(100)), other = make(6, t => 0.5 * Math.cos(2 * Math.PI * 100 * t)), flipped = tone.map(x => -x), silent = new Float32Array(tone.length);
+const mono = (l, r) => RM.analyse(l, r, sr);
+const near = (v, want, text) => check(Math.abs(v - want) < 0.05, `${text} ${v.toFixed(2)} dB`);
+const a = mono(tone, tone.slice());
+near(a.mono, 0, 'left and right the same: mono change'); near(a.bands[2].mono, 0, '  and in the kick band:');
+near(mono(tone, other).bands[2].mono, -3.01, 'unrelated (90 degrees apart):');
+near(mono(tone, silent).mono, -3.01, 'one side only:');
+near(mono(tone, flipped).mono, -60, 'opposite phase, silent in mono:');
+const high = make(6, sine(8000, 0.2)), part = mono(tone.map((x, i) => x + high[i]), tone.map((x, i) => x - high[i]));
+check(part.bands[2].mono > -0.05 && part.bands[5].mono < -40, `only the highs flipped: kick ${part.bands[2].mono.toFixed(1)}, highs ${part.bands[5].mono.toFixed(1)} dB`);
+const { readFileSync } = await import('node:fs');
+const words = new Function('RoseMeter', readFileSync(new URL('../src/words.js', import.meta.url), 'utf8') + '; return RoseWords;')(RM);
+const warned = song => words.summary(song, a).warnings.filter(p => p.includes('in mono'));
+check(!warned(a).length && !warned(mono(tone.map((x, i) => x + 0.3 * high[i]), tone)).length, 'no phase warning when nothing cancels');
+check(warned(part).length === 1 && warned(part)[0].startsWith('Your highs lose'), `flipped highs: "${warned(part)}"`);
+check(warned(mono(tone, silent))[0]?.startsWith('Your kick and bass lose 3.0 dB'), `kick on one side only: "${warned(mono(tone, silent))}"`);
+const said = (you, ref) => words.summary({ ...a, ...you }, { ...a, ...ref });
+const both = said({ peakCut: true }, {}), wav = said({ truePeakMax: 0.8 }, { peakCut: true }), fine = said({ truePeakMax: -1 }, {});
+check(!both.warnings.length && /^Your true peak is above 0 dBTP.* Browsers cut/.test(both.notes[0]), `loud MP3: "${both.notes[0]}"`);
+check(!wav.warnings.length && /^Your true peak is \+0\.8 dBTP.* Browsers cut.*the reference/.test(wav.notes[0]), 'loud WAV against a loud MP3: one note, true peak first');
+check(!fine.notes.some(n => /true peak|Browsers/.test(n)), 'no true peak note when it is under 0');
+const song = make(90, t => sine(200, t >= 40 && t < 70 ? 0.8 : 0.1)(t)), at = RM.loudest(RM.analyse(song, song.slice(), sr).timeline, 30);
+check(Math.abs(at[0] - 40) <= 0.5 && Math.abs(at[1] - at[0] - 30) < 1e-9, `the loudest 30 s of a song with a drop at 0:40 starts at ${at[0]} s`);
+check(RM.loudest(a.timeline, 30) === null, 'a song shorter than 30 s has no 30 s section');
+console.log(failed ? `${failed} FAILED` : 'ALL PASSED');
+process.exit(failed ? 1 : 0);
