@@ -1,6 +1,6 @@
 // Checks the numbers the plugin doesn't have, on signals with a known answer.   node test/units.mjs
 import { createRequire } from 'node:module';
-const RM = createRequire(import.meta.url)('../src/analyse.js');
+const RM = createRequire(import.meta.url)('../src/loudness.js');
 const sr = 44100;
 let failed = 0;
 const check = (ok, text) => { if (!ok) ++failed; console.log((ok ? ' ok  ' : 'FAIL ') + text); };

@@ -448,4 +448,5 @@
   });
   theme(document.documentElement.dataset.theme);
   render();
+  document.documentElement.dataset.ready = 'yes'; // index.html shows a message when this is missing
 })();

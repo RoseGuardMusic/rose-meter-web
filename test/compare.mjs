@@ -1,4 +1,4 @@
-// Checks src/analyse.js against the plugin: both measure the same songs, every number must agree.
+// Checks src/loudness.js against the plugin: both measure the same songs, every number must agree.
 //   node test/compare.mjs [song files...]     (default: generated test loops in ..\meter-suite\test-output)
 // Needs ffmpeg on PATH and a built MainScopeTest.exe (..\meter-suite\tools\build.cmd --no-install).
 import { execFileSync } from 'node:child_process';
@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), suite = path.resolve(here, '../../meter-suite');
-const RM = createRequire(import.meta.url)('../src/analyse.js');
+const RM = createRequire(import.meta.url)('../src/loudness.js');
 const exe = path.join(suite, 'build/MainScopeTest_artefacts/Release/MainScopeTest.exe');
 const files = process.argv.length > 2 ? process.argv.slice(2) : ['ref-house.wav', 'reference-test.wav', 'reference-same.wav', 'kick-test.wav'].map(f => path.join(suite, 'test-output', f));
 const run = (cmd, args) => execFileSync(cmd, args, { maxBuffer: 2 ** 30, stdio: ['ignore', 'pipe', 'ignore'] });

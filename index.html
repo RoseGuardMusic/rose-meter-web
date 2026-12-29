@@ -94,9 +94,17 @@
   <div><img class="on-light" src="images/full_logo_red.svg" alt="Rose Guard"><img class="on-dark" src="images/full_logo_white.svg" alt="Rose Guard"></div>
   <nav aria-label="Rose Guard elsewhere"><a href="https://soundcloud.com/roseguardmp3" target="_blank" rel="noopener">SoundCloud</a><a href="https://www.instagram.com/roseguard.mp3/" target="_blank" rel="noopener">Instagram</a></nav>
 </footer>
-<script src="src/analyse.js"></script>
+<script src="src/loudness.js"></script>
 <script src="src/decode.js"></script>
 <script src="src/words.js"></script>
 <script src="src/main.js"></script>
+<script>
+  // main.js sets data-ready when it has started. If a script was blocked or failed to load, say so instead of leaving dead buttons.
+  if (!document.documentElement.dataset.ready) {
+    const h = document.getElementById('hint');
+    h.textContent = 'Part of this page didn’t load, so the buttons won’t work. Reload the page, or turn off your ad blocker for this site.';
+    h.hidden = false;
+  }
+</script>
 </body>
 </html>
