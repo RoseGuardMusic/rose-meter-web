@@ -432,7 +432,6 @@
   const system = matchMedia('(prefers-color-scheme: dark)');
   function theme(name) {
     document.documentElement.dataset.theme = name;
-    $('#theme').textContent = name === 'dark' ? 'Light version' : 'Dark version'; // what a click gives you
     chart.draw();
     for (const side of SIDES) strips[side].draw();
   }

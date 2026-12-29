@@ -22,7 +22,7 @@ Don't rename `loudness.js` back to `analyse.js`: ad blockers block that name.
 - `node test/compare.mjs [songs...]` checks every number against the plugin. It needs ffmpeg and a built copy of the plugin's test program next to this folder.
 - `node tools/serve.mjs` serves the page at http://localhost:5178 on this computer only.
 
-The font is Merriweather Sans (SIL Open Font License, `fonts/MerriweatherSans-OFL.txt`). The look follows the Rose Guard brand book.
+The fonts are Space Grotesk and Merriweather Sans (SIL Open Font License, see `fonts/`). The look matches https://roseguardmusic.com/.
 
 ## Licence
-GNU Affero General Public License v3 (`LICENSE`). The font has its own licence, above.
+GNU Affero General Public License v3 (`LICENSE`). The fonts have their own licence, above.
